@@ -112,7 +112,6 @@
         .navbar .nav-goto.open .goto-btn {
             color: var(--blue); background: var(--blue-50);
         }
-        .navbar .nav-goto:hover .goto-btn .chev,
         .navbar .nav-goto.open .goto-btn .chev { transform: rotate(180deg); opacity: 1; }
         .navbar .goto-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
@@ -126,8 +125,7 @@
             transform-origin: top center;
             transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0.18s;
         }
-        /* Hover opens it; a small top padding bridge keeps it open while moving down */
-        .navbar .nav-goto:hover .goto-menu,
+        /* Click toggles the menu (no hover-open, so a second click always closes it) */
         .navbar .nav-goto.open .goto-menu { opacity: 1; visibility: visible; transform: translateX(-50%); }
         /* Invisible bridge so hovering across the 6px gap doesn't close the menu */
         .goto-menu::before {
@@ -201,13 +199,22 @@
             letter-spacing: -0.005em;
         }
         .card .intro-text { font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+        .card.framework-card { padding-top: 18px; padding-bottom: 18px; }
         /* Brand header inside the framework card */
         .fw-body {
             display: grid; grid-template-columns: 286px minmax(0, 1fr);
-            gap: 18px 24px; align-items: center; margin-top: 14px;
+            gap: 18px 24px; align-items: center;
         }
         .fw-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-        .fw-left .intro-text { font-size: 13px; line-height: 1.65; }
+        .fw-left .intro-text {
+            font-size: 14px; line-height: 1.65; color: #475569;
+            padding-left: 12px; position: relative;
+        }
+        .fw-left .intro-text::before {
+            content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #b887a4, #3386b2);
+        }
         .fw-logo {
             display: block; align-self: center;
             width: 100%; max-width: 200px; height: auto;
@@ -233,7 +240,7 @@
             display: block; font-size: 12px; color: var(--muted); line-height: 1.5;
         }
         .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-        .fw-left .card-actions { margin-top: 2px; align-self: flex-start; justify-content: flex-start; }
+        .fw-left .card-actions { margin-top: 2px; align-self: center; justify-content: center; }
         .card .btn {
             font-size: 12.5px; font-weight: 600;
             color: #475569; background: #fff;
@@ -364,14 +371,13 @@
                 display: none; transition: none;
             }
             .goto-menu a { text-align: left; }
-            .navbar .nav-goto:hover .goto-menu,
             .navbar .nav-goto.open .goto-menu { display: block; transform: none; }
             .paper { padding: 16px 18px; }
             .paper .arrow-hint { display: none; }
             .feature-grid { grid-template-columns: 1fr; }
             .fw-body { grid-template-columns: 1fr; gap: 16px; }
-            .fw-left .intro-text { font-size: 14px; }
             .fw-logo { width: 180px; }
+            .fw-left .intro-text { font-size: 14px; }
             .card { padding: 18px 20px; }
         }
 
@@ -491,11 +497,10 @@
     <!-- 0 Framework -->
     <section id="framework">
         <div class="card framework-card">
-            <h3>FuxiCTR: A Configurable, Tunable, and Reproducible Library for CTR Prediction</h3>
             <div class="fw-body">
                 <div class="fw-left">
                     <img class="fw-logo" src="img/fuxictr.png" alt="FuxiCTR: Configurable, Tunable, Reproducible" width="236" height="133">
-                    <p class="intro-text">FuxiCTR is an open-source library for CTR prediction, featuring configurability, tunability, and reproducibility.</p>
+                    <p class="intro-text">FuxiCTR is designed as a configurable, tunable, reproducible and extensible library for click-through rate prediction.</p>
                     <div class="card-actions">
                         <a class="btn" href="https://github.com/recsearch/FuxiCTR" target="_blank" rel="noopener">GitHub</a>
                         <a class="btn" href="https://fuxictr.github.io/docs" target="_blank" rel="noopener">Docs</a>
