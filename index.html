@@ -1,71 +1,730 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>FuxiCTR Documentation</title>
-  <script>
-    // Semantic version comparison (e.g., v1.10 > v1.2)
-    function compareVersions(a, b) {
-      const parse = v => v.replace(/^v/, '').split('.').map(Number);
-      const va = parse(a), vb = parse(b);
-      const len = Math.max(va.length, vb.length);
-      for (let i = 0; i < len; i++) {
-        const na = va[i] || 0, nb = vb[i] || 0;
-        if (na !== nb) return na - nb;
-      }
-      return 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FuxiCTR &ndash; Deep CTR Prediction Research Portfolio</title>
+    <meta name="description" content="FuxiCTR: research on feature interaction models for click-through rate prediction, covering feature crossing, feature selection, behavior sequence modeling, and benchmarking.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="img/fuxictr.png">
+    <style>
+        :root {
+            --bg: #eef1f8;
+            --card: #ffffff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e6e9f0;
+            --blue: #2563eb;
+            --blue-light: #60a5fa;
+            --blue-50: #eff6ff;
+            --purple: #7c3aed;
+            --purple-light: #a78bfa;
+            --purple-50: #f5f3ff;
+            --orange: #ea580c;
+            --orange-light: #fb923c;
+            --orange-50: #fff7ed;
+            --teal: #0d9488;
+            --teal-light: #ccfbf1;
+            --teal-50: #f0fdfa;
+            --rose: #e11d48;
+            --rose-light: #fb7185;
+            --rose-50: #fff1f2;
+            --slate: #475569;
+            --slate-light: #e2e8f0;
+            --slate-50: #f1f5f9;
+            --radius: 16px;
+            --shadow-xs: 0 1px 2px rgba(15,23,42,0.05);
+            --shadow-sm: 0 1px 3px rgba(15,23,42,0.05), 0 6px 16px -8px rgba(15,23,42,0.10);
+            --shadow-lg: 0 18px 40px -12px rgba(15,23,42,0.18), 0 4px 12px rgba(15,23,42,0.05);
+            --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+        body {
+            font-family: "Inter", -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink); line-height: 1.6;
+            min-height: 100vh; -webkit-font-smoothing: antialiased;
+        }
+        /* Fixed ambient layer: composited once instead of repainting on scroll */
+        body::before {
+            content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-image:
+                radial-gradient(900px 480px at 10% -12%, rgba(191, 219, 254, 0.55), transparent 62%),
+                radial-gradient(820px 460px at 92% -6%, rgba(221, 214, 254, 0.45), transparent 60%);
+        }
+        ::selection { background: #bfdbfe; color: #0f172a; }
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px;
+        }
 
-    function extractDirs(html) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      const dirs = [];
-      for (const a of doc.querySelectorAll('a')) {
-        const href = (a.getAttribute('href') || '').replace(/\/$/, '');
-        if (href === 'latest' || /^v\d+(\.\d+)*$/.test(href)) dirs.push(href);
-      }
-      return dirs;
-    }
+        /* ==================== Nav ==================== */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255,255,255,0.86);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+        }
+        .navbar-inner {
+            max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;
+            height: 56px; padding: 0 24px;
+        }
+        .navbar .brand {
+            display: flex; align-items: center; gap: 9px;
+            font-size: 15px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none;
+        }
+        .navbar .brand .logo {
+            display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: #fff; font-size: 12px; font-weight: 800;
+            box-shadow: 0 4px 10px -4px rgba(37,99,235,0.65);
+        }
+        .navbar .brand .b { font-weight: 800; }
+        .navbar .brand .n, .navbar .brand .sep { font-weight: 400; color: #475569; }
+        .navbar .nav-links { display: flex; gap: 2px; }
+        .navbar .nav-links a {
+            position: relative;
+            font-size: 13px; font-weight: 500;
+            color: var(--muted); text-decoration: none;
+            padding: 7px 14px; border-radius: 9px; transition: color 0.15s, background 0.15s;
+        }
+        .navbar .nav-links a:hover { color: var(--blue); background: var(--blue-50); }
+        .navbar .nav-links a.active { color: var(--blue); background: var(--blue-50); }
+        /* Portfolio dropdown: trigger styled exactly like nav links */
+        .navbar .nav-goto { position: relative; display: flex; align-items: stretch; align-self: stretch; }
+        .navbar .goto-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            height: 100%; min-width: 85px; padding: 7px 14px;
+            border: none; background: none;
+            font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.6;
+            color: var(--muted); border-radius: 9px; cursor: pointer;
+            transition: color 0.15s, background 0.15s;
+        }
+        .navbar .goto-btn .chev {
+            width: 11px; height: 11px; flex: none; opacity: 0.75;
+            transition: transform 0.2s var(--ease), opacity 0.15s;
+        }
+        .navbar .goto-btn:hover,
+        .navbar .nav-goto:hover .goto-btn,
+        .navbar .nav-goto.open .goto-btn {
+            color: var(--blue); background: var(--blue-50);
+        }
+        .navbar .nav-goto:hover .goto-btn .chev,
+        .navbar .nav-goto.open .goto-btn .chev { transform: rotate(180deg); opacity: 1; }
+        .navbar .goto-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-    function redirectToTarget(dirs) {
-      if (!dirs.length) throw new Error('No version directories found');
-      if (dirs.includes('latest')) {
-        location.replace('./latest/');
-        return;
-      }
-      const versions = dirs.filter(d => /^v\d+/.test(d));
-      if (!versions.length) throw new Error('No version directories found');
-      versions.sort(compareVersions);
-      location.replace('./' + versions[versions.length - 1] + '/');
-    }
+        .goto-menu {
+            position: absolute; top: calc(100% + 6px); left: 50%; z-index: 130;
+            min-width: 112px; padding: 5px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            box-shadow: 0 16px 36px -14px rgba(15,23,42,0.32), 0 3px 10px -4px rgba(15,23,42,0.08);
+            opacity: 0; visibility: hidden;
+            transform: translateX(-50%) translateY(-8px) scale(0.96);
+            transform-origin: top center;
+            transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0.18s;
+        }
+        /* Hover opens it; a small top padding bridge keeps it open while moving down */
+        .navbar .nav-goto:hover .goto-menu,
+        .navbar .nav-goto.open .goto-menu { opacity: 1; visibility: visible; transform: translateX(-50%); }
+        /* Invisible bridge so hovering across the 6px gap doesn't close the menu */
+        .goto-menu::before {
+            content: ""; position: absolute; top: -7px; left: 0; right: 0; height: 7px;
+        }
 
-    // Try directory listing first (works on local dev servers with autoindex),
-    // then fall back to GitHub API (works on GitHub Pages).
-    fetch('./')
-      .then(r => r.ok ? r.text() : Promise.reject(new Error('Directory listing unavailable')))
-      .then(html => {
-        const dirs = extractDirs(html);
-        if (dirs.length) redirectToTarget(dirs);
-        else throw new Error('No versions found in directory listing');
-      })
-      .catch(err => {
-        console.log('Directory listing failed, trying GitHub API:', err);
-        return fetch('https://api.github.com/repos/fuxictr/fuxictr.github.io/contents/')
-          .then(r => r.ok ? r.json() : Promise.reject(new Error('GitHub API error: ' + r.status)))
-          .then(data => {
-            const dirs = (data || [])
-              .filter(item => item.type === 'dir' && (item.name === 'latest' || /^v\d+(\.\d+)*$/.test(item.name)))
-              .map(item => item.name);
-            redirectToTarget(dirs);
-          });
-      })
-      .catch(err => {
-        console.error('Failed to find latest version:', err);
-        document.body.innerHTML = '<h1>Error</h1><p>Failed to detect the latest version automatically. Please navigate manually.</p>';
-      });
-  </script>
+        .goto-menu a {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 10px; border-radius: 8px; text-decoration: none;
+            font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--ink);
+            text-align: left; white-space: nowrap;
+            transition: background 0.14s var(--ease), color 0.14s var(--ease);
+        }
+        .goto-menu .gdot {
+            width: 6px; height: 6px; border-radius: 50%; flex: none;
+            box-shadow: 0 0 0 3px rgba(15,23,42,0.05);
+        }
+        .goto-menu a:hover, .goto-menu a:focus-visible {
+            background: var(--blue-50); color: var(--blue); outline: none;
+        }
+        .goto-menu a[aria-current="true"] { background: var(--blue-50); color: var(--blue); }
+
+        /* Hamburger toggle (mobile only) */
+        .nav-toggle {
+            display: none;
+            background: none; border: none; cursor: pointer;
+            width: 36px; height: 32px; padding: 0;
+        }
+        .nav-toggle span {
+            display: block; width: 22px; height: 2px; border-radius: 2px;
+            background: var(--ink); margin: 5px auto;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .navbar.open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .navbar.open .nav-toggle span:nth-child(2) { opacity: 0; }
+        .navbar.open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* ==================== Content ==================== */
+        .container { max-width: 860px; margin: 0 auto; padding: 40px 24px 64px; }
+        section { margin-bottom: 44px; scroll-margin-top: 76px; }
+
+        .sec-head {
+            margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+        }
+        .sec-head .sec-icon {
+            display: grid; place-items: center; width: 30px; height: 30px; flex: none;
+            border-radius: 10px; background: #fff; border: 1px solid var(--line);
+            box-shadow: var(--shadow-xs); font-size: 14px; line-height: 1;
+        }
+        .sec-head h2 {
+            font-size: 15px; font-weight: 750; color: #1e293b; letter-spacing: 0.01em;
+        }
+        .sec-head .sec-line {
+            flex: 1; height: 1px;
+            background: linear-gradient(90deg, var(--line), rgba(230,233,240,0));
+        }
+        .sec-head .sec-count {
+            font-size: 11px; font-weight: 700; color: var(--muted);
+            background: #fff; border: 1px solid var(--line); border-radius: 999px;
+            padding: 2px 9px; font-variant-numeric: tabular-nums;
+        }
+
+        /* ==================== Framework card ==================== */
+        .card {
+            position: relative;
+            background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+            padding: 22px 24px; box-shadow: var(--shadow-sm);
+        }
+        .card h3 {
+            font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 8px;
+            letter-spacing: -0.005em;
+        }
+        .card .intro-text { font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+        /* Brand header inside the framework card */
+        .fw-body {
+            display: grid; grid-template-columns: 286px minmax(0, 1fr);
+            gap: 18px 24px; align-items: center; margin-top: 14px;
+        }
+        .fw-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .fw-left .intro-text { font-size: 13px; line-height: 1.65; }
+        .fw-logo {
+            display: block; align-self: center;
+            width: 100%; max-width: 200px; height: auto;
+            background: #fff; padding: 7px 9px; border-radius: 10px;
+            border: 1px solid var(--line);
+        }
+        .fw-body .feature-grid {
+            margin-top: 0; grid-template-columns: 1fr 1fr; gap: 8px 10px;
+            max-width: 470px; justify-self: end; align-content: center;
+        }
+        .feature-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 16px;
+        }
+        .feature-grid .feat {
+            display: flex; flex-direction: column; justify-content: center;
+            min-height: 82px; padding: 12px 12px; border-radius: 9px;
+            background: rgba(241, 245, 249, 0.55); border: 1px solid var(--line);
+        }
+        .feature-grid .feat b {
+            display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 1px;
+        }
+        .feature-grid .feat span {
+            display: block; font-size: 12px; color: var(--muted); line-height: 1.5;
+        }
+        .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+        .fw-left .card-actions { margin-top: 2px; align-self: flex-start; justify-content: flex-start; }
+        .card .btn {
+            font-size: 12.5px; font-weight: 600;
+            color: #475569; background: #fff;
+            border: 1px solid var(--line); border-radius: 9px;
+            padding: 6px 14px; text-decoration: none;
+            transition: all 0.18s var(--ease);
+        }
+        .card .btn:hover {
+            color: #fff; background: linear-gradient(135deg, var(--blue), #4f7ff0);
+            border-color: transparent; transform: translateY(-1px);
+            box-shadow: 0 8px 16px -6px rgba(37,99,235,0.5);
+        }
+
+        /* ==================== Papers ==================== */
+        .paper {
+            position: relative;
+            background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 18px 22px; margin-bottom: 12px;
+            box-shadow: var(--shadow-xs);
+            transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+            overflow: hidden;
+        }
+        .paper::after {
+            content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+            background: radial-gradient(420px 160px at 100% 0%, var(--tint, transparent), transparent 72%);
+            opacity: 0; transition: opacity 0.25s var(--ease);
+        }
+        .paper::before {
+            content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            border-radius: 0 4px 4px 0;
+            opacity: 0; transition: opacity 0.25s var(--ease);
+        }
+        .paper.blue   { --tint: rgba(37,99,235,0.06); }
+        .paper.purple { --tint: rgba(124,58,237,0.06); }
+        .paper.orange { --tint: rgba(234,88,12,0.06); }
+        .paper.teal   { --tint: rgba(13,148,136,0.06); }
+        .paper.rose   { --tint: rgba(225,29,72,0.06); }
+        .paper:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: #d3d9e4;
+        }
+        .paper:hover::after, .paper:hover::before { opacity: 1; }
+        .paper.blue::before   { background: linear-gradient(to bottom, var(--blue), #60a5fa); }
+        .paper.purple::before { background: linear-gradient(to bottom, var(--purple), #a78bfa); }
+        .paper.orange::before { background: linear-gradient(to bottom, var(--orange), #fb923c); }
+        .paper.teal::before   { background: linear-gradient(to bottom, var(--teal), #2dd4bf); }
+        .paper.rose::before   { background: linear-gradient(to bottom, var(--rose), #fb7185); }
+
+        .paper .card-link {
+            position: absolute; inset: 0; z-index: 1; border-radius: 14px;
+        }
+        .paper .paper-title {
+            position: relative; z-index: 0;
+            font-size: 15.5px; font-weight: 700; line-height: 1.5; color: var(--ink); margin-bottom: 6px;
+            letter-spacing: -0.005em;
+        }
+        .paper .arrow-hint {
+            position: absolute; right: 16px; bottom: 13px; z-index: 0;
+            font-size: 15px; color: #cbd5e1; transition: color 0.2s, transform 0.2s;
+        }
+        .paper:hover .arrow-hint { color: var(--blue); transform: translate(2px, -2px); }
+        .paper .meta {
+            position: relative; z-index: 0;
+            font-size: 13px; color: var(--muted); line-height: 1.55; padding-right: 22px;
+        }
+        .paper .meta b { font-weight: 650; color: #334155; }
+        .paper .meta sup { font-size: 10px; }
+
+        .tag {
+            position: relative; z-index: 0;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+            border-radius: 6px; padding: 3px 10px; margin-bottom: 9px;
+            border: 1px solid var(--slate-light);
+        }
+        .tag::before {
+            content: ""; width: 5px; height: 5px; border-radius: 50%;
+            background: currentColor; opacity: 0.85;
+        }
+        .tag.blue   { color: var(--blue);   background: var(--blue-50); }
+        .tag.purple { color: var(--purple); background: var(--purple-50); }
+        .tag.orange { color: var(--orange); background: var(--orange-50); }
+        .tag.teal   { color: var(--teal);   background: var(--teal-50); }
+        .tag.rose   { color: var(--rose);   background: var(--rose-50); }
+        .tag.slate  { color: var(--slate);  background: var(--slate-50); }
+
+        /* Reveal animation (short + pre-triggered: no lag on fast scroll) */
+        .reveal { opacity: 0; transform: translateY(6px); }
+        .reveal.is-visible {
+            opacity: 1; transform: none;
+            transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+        }
+        .paper.reveal.is-visible:hover { transform: translateY(-4px); }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(15,23,42,0.06);
+            background: rgba(255,255,255,0.72);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            padding: 28px 24px; text-align: center;
+            color: #94a3b8; font-size: 13px;
+        }
+        footer a { color: #64748b; text-decoration: none; font-weight: 600; border-bottom: 1px solid transparent; transition: color 0.15s, border-color 0.15s; }
+        footer a:hover { color: var(--blue); border-bottom-color: currentColor; }
+
+        @media (max-width: 640px) {
+            .container { padding: 32px 20px 52px; }
+            section { margin-bottom: 36px; }
+            .navbar .nav-toggle { display: block; }
+            .navbar .brand .n, .navbar .brand .sep { display: none; }
+            .navbar .nav-links {
+                display: none;
+                position: absolute; top: 100%; left: 0; right: 0;
+                flex-direction: column; gap: 0;
+                background: #fff; border-bottom: 1px solid var(--line);
+                padding: 6px 12px 10px;
+                box-shadow: 0 16px 32px rgba(15,23,42,0.12);
+            }
+            .navbar.open .nav-links { display: flex; }
+            .navbar .nav-links a { padding: 11px 14px; }
+            .navbar .nav-goto { margin: 8px 0 2px; width: 100%; }
+            .navbar .goto-btn { width: 100%; justify-content: flex-start; padding: 11px 14px; gap: 5px; }
+            .goto-menu {
+                position: static; min-width: 0; margin-top: 6px; padding: 5px;
+                border-radius: 12px;
+                box-shadow: none; opacity: 1; visibility: visible; transform: none;
+                display: none; transition: none;
+            }
+            .goto-menu a { text-align: left; }
+            .navbar .nav-goto:hover .goto-menu,
+            .navbar .nav-goto.open .goto-menu { display: block; transform: none; }
+            .paper { padding: 16px 18px; }
+            .paper .arrow-hint { display: none; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .fw-body { grid-template-columns: 1fr; gap: 16px; }
+            .fw-left .intro-text { font-size: 14px; }
+            .fw-logo { width: 180px; }
+            .card { padding: 18px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+
+        /* ==================== Section icons (SVG) ==================== */
+        .sec-head .sec-icon svg { width: 16px; height: 16px; display: block; }
+        .sec-icon.cross   { color: var(--blue);   background: var(--blue-50);   border-color: var(--blue-light); }
+        .sec-icon.framework { color: var(--rose); background: var(--rose-50); border-color: var(--rose-light); }
+        .sec-icon.select  { color: var(--purple); background: var(--purple-50); border-color: var(--purple-light); }
+        .sec-icon.seq     { color: var(--orange); background: var(--orange-50); border-color: var(--orange-light); }
+        .sec-icon.bench   { color: var(--teal);   background: var(--teal-50);   border-color: var(--teal-light); }
+
+        /* ==================== Back to top ==================== */
+        .back-to-top {
+            position: fixed; right: 22px; bottom: 22px; z-index: 90;
+            width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer;
+            display: grid; place-items: center; font-size: 16px; line-height: 1; color: #fff;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            box-shadow: 0 10px 24px -8px rgba(37,99,235,0.6);
+            opacity: 0; visibility: hidden; transform: translateY(10px);
+            transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s var(--ease);
+        }
+        .back-to-top.show { opacity: 1; visibility: visible; transform: none; }
+        .back-to-top:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -8px rgba(37,99,235,0.7); }
+
+        /* ==================== Dark mode ==================== */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1120;
+                --card: #111a2e;
+                --ink: #e6ecf7;
+                --muted: #93a4c0;
+                --line: #1f2a44;
+                --blue-50: #13203f;   --blue-light: rgba(59,130,246,0.35);
+                --purple-50: #1c1538; --purple-light: rgba(139,92,246,0.35);
+                --orange-50: #2a1a0f; --orange-light: rgba(249,115,22,0.35);
+                --teal-50: #0d2622;   --teal-light: rgba(45,212,191,0.30);
+                --rose-50: #27101a;   --rose-light: rgba(244,63,94,0.35);
+                --slate-50: #18233a;  --slate-light: rgba(148,163,184,0.30);
+            }
+            body::before {
+                background-image:
+                    radial-gradient(900px 480px at 10% -12%, rgba(37,99,235,0.20), transparent 62%),
+                    radial-gradient(820px 460px at 92% -6%, rgba(124,58,237,0.16), transparent 60%);
+            }
+            .navbar { background: rgba(11,17,32,0.85); border-bottom-color: rgba(255,255,255,0.06); }
+            .navbar .brand .n, .navbar .brand .sep { color: var(--muted); }
+            .navbar .nav-links a:hover, .navbar .nav-links a.active { background: var(--blue-50); }
+            .navbar .nav-links { background: var(--card); border-bottom-color: var(--line); box-shadow: 0 16px 32px rgba(0,0,0,0.5); }
+            .navbar .goto-btn { color: var(--muted); }
+            .goto-menu { background: var(--card); border-color: var(--line); }
+            .goto-menu a { color: var(--ink); }
+            .goto-menu a:hover, .goto-menu a:focus-visible, .goto-menu a[aria-current="true"] {
+                background: var(--blue-50); color: var(--blue);
+            }
+            .sec-head h2 { color: var(--ink); }
+            .sec-head .sec-icon { background: var(--card); border-color: var(--line); }
+            .sec-head .sec-count { background: var(--card); border-color: var(--line); color: var(--muted); }
+            .paper:hover { border-color: #2c3a5e; }
+            .card .btn { background: #0f1830; color: #b9c6e0; border-color: #22304f; }
+            .feature-grid .feat { background: var(--slate-50); border-color: var(--line); }
+            .feature-grid .feat b { color: #c7d2e8; }
+            .paper .meta b { color: #c7d2e8; }
+            footer { background: rgba(11,17,32,0.72); border-top-color: rgba(255,255,255,0.06); color: #7c8ba8; }
+            footer a { color: var(--muted); }
+            ::selection { background: #1e3a8a; color: #e6ecf7; }
+        }
+
+        @media (max-width: 640px) {
+            .back-to-top { right: 16px; bottom: 16px; width: 38px; height: 38px; }
+        }
+    </style>
 </head>
 <body>
-  <p>Redirecting to the latest version...</p>
+
+<!-- ==================== Nav ==================== -->
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a href="#" class="brand"><span class="logo">F</span><span class="b">FuxiCTR</span><span class="sep">&ndash;</span><span class="n">Deep CTR Prediction</span></a>
+        <div class="nav-links">
+            <a href="#crossing">Crossing</a>
+            <a href="#selection">Selection</a>
+            <a href="#sequence">Sequence</a>
+            <a href="#benchmarking">Benchmarking</a>
+            <div class="nav-goto" id="navGoto">
+                <button class="goto-btn" id="gotoBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Portfolio">
+                    <span>Portfolio</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="goto-menu" role="menu" aria-labelledby="gotoBtn">
+                    <a role="menuitem" href="https://recsearch.github.io" target="_blank" rel="noopener"><span class="gdot" style="background:#8b5cf6"></span>RecSearch</a>
+                    <a role="menuitem" href="https://fuxictr.github.io" aria-current="true"><span class="gdot" style="background:#2563eb"></span>FuxiCTR</a>
+                    <a role="menuitem" href="https://glrms.github.io" target="_blank" rel="noopener"><span class="gdot" style="background:#4f46e5"></span>GLRMs</a>
+                    <a role="menuitem" href="https://mmrec.github.io" target="_blank" rel="noopener"><span class="gdot" style="background:#ea580c"></span>MMRec</a>
+                    <a role="menuitem" href="https://recbench.github.io" target="_blank" rel="noopener"><span class="gdot" style="background:#0d9488"></span>RecBench</a>
+                </div>
+            </div>
+        </div>
+        <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- ==================== Content ==================== -->
+<div class="container">
+
+    <!-- 0 Framework -->
+    <section id="framework">
+        <div class="card framework-card">
+            <h3>FuxiCTR: A configurable, tunable, and reproducible library for CTR prediction</h3>
+            <div class="fw-body">
+                <div class="fw-left">
+                    <img class="fw-logo" src="img/fuxictr.png" alt="FuxiCTR: Configurable, Tunable, Reproducible" width="236" height="133">
+                    <p class="intro-text">FuxiCTR is an open-source library for CTR prediction, featuring configurability, tunability, and reproducibility.</p>
+                    <div class="card-actions">
+                        <a class="btn" href="https://github.com/recsearch/FuxiCTR" target="_blank" rel="noopener">GitHub</a>
+                        <a class="btn" href="https://fuxictr.github.io/docs" target="_blank" rel="noopener">Docs</a>
+                        <a class="btn" href="https://arxiv.org/abs/2009.05794" target="_blank" rel="noopener">Paper</a>
+                    </div>
+                </div>
+                <div class="feature-grid">
+                    <div class="feat">
+                        <b>Configurable</b>
+                        <span>Both data preprocessing and models are modularized and configurable.</span>
+                    </div>
+                    <div class="feat">
+                        <b>Tunable</b>
+                        <span>Models can be automatically tuned through easy configurations.</span>
+                    </div>
+                    <div class="feat">
+                        <b>Reproducible</b>
+                        <span>All the benchmarks can be easily reproduced.</span>
+                    </div>
+                    <div class="feat">
+                        <b>Extensible</b>
+                        <span>It can easily be extended to support new datasets and new model development.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 1 Feature Crossing -->
+    <section id="crossing">
+        <div class="sec-head"><span class="sec-icon cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M12 7.2 7 16M12 7.2 17 16M7.2 18h9.6"/></svg></span><h2>Feature Crossing</h2><span class="sec-line"></span><span class="sec-count">04</span></div>
+
+        <div class="paper blue">
+            <a class="card-link" href="https://arxiv.org/abs/2407.13349" target="_blank" rel="noopener"></a>
+            <span class="tag blue">KDD 2026</span>
+            <div class="paper-title">FCN: Fusing Exponential and Linear Cross Network for Click-Through Rate Prediction</div>
+            <div class="meta">Honghao Li, Yiwen Zhang, Yi Zhang, Hanwei Li, Lei Sang, <b>Jieming Zhu</b></div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+
+        <div class="paper blue">
+            <a class="card-link" href="https://www.arxiv.org/abs/2505.17999" target="_blank" rel="noopener"></a>
+            <span class="tag blue">KDD 2025</span>
+            <div class="paper-title">Revisiting Feature Interactions from the Perspective of Quadratic Neural Networks for Click-through Rate Prediction</div>
+            <div class="meta">Honghao Li, Yiwen Zhang, Yi Zhang, Lei Sang, <b>Jieming Zhu</b></div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+
+        <div class="paper blue">
+            <a class="card-link" href="https://dl.acm.org/doi/10.1145/3539618.3591988" target="_blank" rel="noopener"></a>
+            <span class="tag blue">SIGIR 2023</span>
+            <div class="paper-title">FINAL: Factorized Interaction Layer for CTR Prediction</div>
+            <div class="meta"><b>Jieming Zhu</b>, Qinglin Jia, Guohao Cai, Quanyu Dai, Jingjie Li, Zhenhua Dong, Ruiming Tang, Rui Zhang</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+
+        <div class="paper blue">
+            <a class="card-link" href="https://arxiv.org/abs/2304.00902" target="_blank" rel="noopener"></a>
+            <span class="tag blue">AAAI 2023</span>
+            <div class="paper-title">FinalMLP: An Enhanced Two-Stream MLP Model for CTR Prediction</div>
+            <div class="meta">Kelong Mao<sup>#1</sup>, <b>Jieming Zhu</b><sup>#1</sup><sup>&#9993;</sup>, Liangcai Su, Guohao Cai, Yuru Li, Zhenhua Dong</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+    </section>
+
+    <!-- 2 Feature Selection -->
+    <section id="selection">
+        <div class="sec-head"><span class="sec-icon select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></svg></span><h2>Feature Selection</h2><span class="sec-line"></span><span class="sec-count">04</span></div>
+
+        <div class="paper purple">
+            <a class="card-link" href="https://dl.acm.org/doi/10.1145/3770855.3817638" target="_blank" rel="noopener"></a>
+            <span class="tag purple">KDD 2026</span>
+            <div class="paper-title">Rec2: Embedding Table Reconstruction for Deep Recommender Systems</div>
+            <div class="meta">Xianquan Wang, Zhaocheng Du, Song-Li Wu, Zirui Liu, Haotian Zhang, Jintao Zhang, <b>Jieming Zhu</b>, Shuai Wang, Kai Zhang</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+
+        <div class="paper purple">
+            <a class="card-link" href="https://arxiv.org/abs/2507.03895" target="_blank" rel="noopener"></a>
+            <span class="tag purple">KDD 2025</span>
+            <div class="paper-title">TayFCS: Towards Light Feature Combination Selection for Deep Recommender Systems</div>
+            <div class="meta">Xianquan Wang, Zhaocheng Du, <b>Jieming Zhu</b>, Chuhan Wu, Qinglin Jia, Zhenhua Dong</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+
+        <div class="paper purple">
+            <a class="card-link" href="https://dl.acm.org/doi/10.1145/3589335.3648300" target="_blank" rel="noopener"></a>
+            <span class="tag purple">WWW 2024</span>
+            <div class="paper-title">LightCS: Selecting Quadratic Feature Crosses in Linear Complexity</div>
+            <div class="meta">Zhaocheng Du, Junhao Chen, Qinglin Jia, Chuhan Wu, <b>Jieming Zhu</b>, Zhenhua Dong, Ruiming Tang</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+
+        <div class="paper purple">
+            <a class="card-link" href="https://arxiv.org/abs/2602.20001" target="_blank" rel="noopener"></a>
+            <span class="tag purple">WWW 2026</span>
+            <div class="paper-title">FairFS: Addressing Deep Feature Selection Biases for Recommender System</div>
+            <div class="meta">Xianquan Wang, Zhaocheng Du, <b>Jieming Zhu</b>, Qinglin Jia, Zhenhua Dong, Kai Zhang</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+    </section>
+
+    <!-- 3 Behavior Sequence Modeling -->
+    <section id="sequence">
+        <div class="sec-head"><span class="sec-icon seq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/></svg></span><h2>Behavior Sequence Modeling</h2><span class="sec-line"></span></div>
+
+        <div class="paper orange">
+            <a class="card-link" href="https://arxiv.org/abs/2601.19142" target="_blank" rel="noopener"></a>
+            <span class="tag orange">AAAI 2026</span>
+            <div class="paper-title">Length-Adaptive Interest Network for Balancing Long and Short Sequence Modeling in CTR Prediction</div>
+            <div class="meta">Zhicheng Zhang, Zhaocheng Du, <b>Jieming Zhu</b><sup>&#9993;</sup>, Jiwei Tang, Fengyuan Lu, Wang Jiaheng, Song-Li Wu, Qianhui Zhu, Jingyu Li, Hai-Tao Zheng<sup>&#9993;</sup>, Zhenhua Dong</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+    </section>
+
+    <!-- 4 Benchmarking -->
+    <section id="benchmarking">
+        <div class="sec-head"><span class="sec-icon bench"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-3"/><path d="M13 17V9"/><path d="M18 17V5"/></svg></span><h2>Benchmarking</h2><span class="sec-line"></span></div>
+
+        <div class="paper teal">
+            <a class="card-link" href="https://arxiv.org/abs/2009.05794" target="_blank" rel="noopener"></a>
+            <span class="tag teal">CIKM 2021</span>
+            <div class="paper-title">Open Benchmarking for Click-Through Rate Prediction</div>
+            <div class="meta"><b>Jieming Zhu</b>, Jinyang Liu, Shuai Yang, Qi Zhang, Xiuqiang He</div>
+            <span class="arrow-hint">&#8599;</span>
+        </div>
+    </section>
+
+</div>
+
+<button class="back-to-top" id="backToTop" aria-label="Back to top">&#8593;</button>
+
+<footer>
+    Maintained by <a href="https://jiemingzhu.github.io/" target="_blank" rel="noopener">Jieming Zhu</a> &middot; fuxictr.github.io
+</footer>
+
+<script>
+    (function () {
+        var navbar = document.querySelector('.navbar');
+        var toggle = document.querySelector('.nav-toggle');
+        if (navbar && toggle) {
+            toggle.addEventListener('click', function () {
+                var open = navbar.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            navbar.querySelectorAll('.nav-links a').forEach(function (a) {
+                a.addEventListener('click', function () {
+                    navbar.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
+
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Portfolio dropdown: pick another site in the family
+        var navGoto = document.getElementById('navGoto');
+        var gotoBtn = document.getElementById('gotoBtn');
+        if (navGoto && gotoBtn) {
+            var setGoto = function (open) {
+                navGoto.classList.toggle('open', open);
+                gotoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            gotoBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setGoto(!navGoto.classList.contains('open'));
+            });
+            document.addEventListener('click', function (e) {
+                if (!navGoto.contains(e.target)) setGoto(false);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') setGoto(false);
+            });
+            navGoto.querySelectorAll('.goto-menu a').forEach(function (a) {
+                a.addEventListener('click', function () { setGoto(false); });
+            });
+        }
+
+        // Soft reveal for papers. Pre-trigger well before entering the viewport so
+        // fast scrolling never shows a lagging animation, and skip stagger delays.
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            var revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0, rootMargin: '0px 0px 220px 0px' });
+
+            document.querySelectorAll('.paper').forEach(function (el) {
+                el.classList.add('reveal');
+                revealObserver.observe(el);
+            });
+        }
+
+        // Highlight the nav link of the section in view
+        if ('IntersectionObserver' in window) {
+            var links = Array.prototype.slice.call(document.querySelectorAll('.navbar .nav-links a[href^="#"]'));
+            var sectionObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    var id = entry.target.id;
+                    links.forEach(function (a) {
+                        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+                    });
+                });
+            }, { rootMargin: '-45% 0px -50% 0px' });
+
+            document.querySelectorAll('.container section').forEach(function (s) {
+                sectionObserver.observe(s);
+            });
+        }
+
+        // Back-to-top button
+        var backTop = document.getElementById('backToTop');
+        if (backTop) {
+            var onScroll = function () {
+                if (window.scrollY > 420) backTop.classList.add('show');
+                else backTop.classList.remove('show');
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+            backTop.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            });
+        }
+    })();
+</script>
+
 </body>
 </html>
